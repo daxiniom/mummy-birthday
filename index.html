@@ -104,12 +104,12 @@ const CONFIG = {
     { src: "photos/pic 3.jpeg", caption: "દરિયા કિનારે ઝૂલો" },
     { src: "photos/pic 4.jpeg", caption: "રાતની રોશનીમાં" },
     { src: "photos/pic 5.jpeg", caption: "ખુલ્લા મનની ખુશી" },
-    { src: "photos/pic 6.jpeg", caption: "ગણપતિ બાપ્પા મોરયા" },
+    { src: "photos/pic 6.jpeg", caption: "ગણપતિ બાપ્પા મોરયા", fit: "contain" },
     { src: "photos/pic 7.jpeg", caption: "ગર્વની એ ક્ષણ" },
     { src: "photos/pic 8.jpeg", caption: "રોશનીમાં આખો પરિવાર" },
-    { src: "photos/pic 9.jpeg", caption: "મમતાની હૂંફ" },
+    { src: "photos/pic 9.jpeg", caption: "મમતાની હૂંફ", fit: "contain" },
     { src: "photos/pic 10.jpeg", caption: "નારિયેળ પાણીની મીઠી પળ" },
-    { src: "photos/pic 11.jpeg", caption: "પહાડોમાં યાત્રા" },
+    { src: "photos/pic 11.jpeg", caption: "પહાડોમાં યાત્રા", fit: "contain" },
     { src: "photos/pic 12.jpeg", caption: "મિલનની હૂંફાળી ભેટ" }
   ],
   letter: [
@@ -146,9 +146,10 @@ CONFIG.letter.forEach(t => { const p = document.createElement("p"); p.textConten
 const sg = document.createElement("p"); sg.className = "sign"; sg.textContent = CONFIG.signoff; body.appendChild(sg);
 
 function emptyMsg(){ const s = document.createElement("span"); s.textContent = "અહીં તમારો ફોટો આવશે"; return s; }
-function slot(el, src, alt){
+function slot(el, src, alt, o){
   if (!src) return el.appendChild(emptyMsg());
   const img = new Image(); img.src = src; img.alt = alt || "";
+  if (o){ if (o.fit) img.style.objectFit = o.fit; if (o.pos) img.style.objectPosition = o.pos; }
   img.onerror = () => { el.innerHTML = ""; el.appendChild(emptyMsg()); };
   el.appendChild(img);
 }
@@ -163,7 +164,7 @@ CONFIG.photos.forEach(p => {
 });
 function unlock(i, focus){
   const c = cards[i]; if (!c || !c.fig.classList.contains("locked")) return;
-  c.fig.classList.remove("locked"); c.fr.textContent = ""; slot(c.fr, c.p.src, c.p.caption);
+  c.fig.classList.remove("locked"); c.fr.textContent = ""; slot(c.fr, c.p.src, c.p.caption, c.p);
   if (focus){ c.fig.classList.add("fresh"); c.fig.scrollIntoView({behavior: reduce ? "auto" : "smooth", inline: "center", block: "nearest"}); }
 }
 
