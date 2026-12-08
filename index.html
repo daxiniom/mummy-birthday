@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="utf-8">
+<title>જન્મદિવસની શુભેચ્છાઓ</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Vadodara:wght@400;500&family=Noto+Serif+Gujarati:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night:#1b1740; --plum:#2a2159; --marigold:#f4b129; --rose:#e0527a;
+    --paper:#fff6e5; --ink:#2a1f4a; --glow:#fdf3e3;
+    --serif:"Noto Serif Gujarati","Shruti",serif;
+    --sans:"Hind Vadodara","Noto Sans Gujarati","Shruti",sans-serif;
+  }
+  *{box-sizing:border-box;margin:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--night);color:var(--glow);font-family:var(--sans);line-height:1.9;-webkit-font-smoothing:antialiased}
+
+  /* ---------- Hero ---------- */
+  .hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:48px 20px 64px;
+    background:radial-gradient(circle at 50% 28%,rgba(244,177,41,.22),transparent 55%),var(--night)}
+  .arch{width:min(280px,72vw);aspect-ratio:3/4;border-radius:999px 999px 18px 18px;
+    border:6px solid var(--marigold);outline:2px solid var(--rose);outline-offset:8px;
+    overflow:hidden;background:var(--plum);display:grid;place-items:center;
+    box-shadow:0 0 60px rgba(244,177,41,.35)}
+  .arch img{width:100%;height:100%;object-fit:cover}
+  .arch span{color:var(--marigold);padding:24px;font-size:1rem;line-height:1.7}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(2rem,7vw,3.6rem);line-height:1.5;margin-top:44px;color:var(--marigold)}
+  .dob{margin-top:8px;font-size:1.15rem;color:var(--glow);opacity:.9}
+  .years{margin-top:4px;font-size:1rem;color:#ffd0dc}
+  button{margin-top:32px;font:500 1.1rem var(--sans);padding:14px 32px;border-radius:999px;border:0;
+    background:var(--rose);color:#fff;cursor:pointer;transition:transform .15s}
+  button:hover{transform:scale(1.05)}
+  button:focus-visible,a:focus-visible{outline:3px solid var(--marigold);outline-offset:4px}
+
+  /* ---------- Letter ---------- */
+  .letter{background:var(--paper);color:var(--ink);padding:72px 22px}
+  .letter-inner{max-width:680px;margin:0 auto}
+  .letter h2{font-family:var(--serif);font-size:1.7rem;line-height:1.6;color:#b3264f;margin-bottom:24px}
+  .letter p{font-size:1.15rem;line-height:2.1;margin-bottom:22px;font-family:var(--serif);font-weight:500}
+  .sign{text-align:right;color:#b3264f}
+
+  /* ---------- Gallery ---------- */
+  .gallery{padding:72px 20px 80px;background:var(--plum)}
+  .gallery h2{font-family:var(--serif);text-align:center;font-size:1.6rem;color:var(--marigold);margin-bottom:40px;line-height:1.6}
+  .grid{max-width:960px;margin:0 auto;display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+  figure{background:var(--paper);padding:12px 12px 16px;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.35);transform:rotate(var(--tilt,0deg))}
+  figure:nth-child(odd){--tilt:-2deg} figure:nth-child(even){--tilt:2deg}
+  .frame{aspect-ratio:4/5;background:#efe2c8;display:grid;place-items:center;overflow:hidden}
+  .frame img{width:100%;height:100%;object-fit:cover}
+  .frame span{color:#8a6d3b;border:2px dashed #c9a96a;padding:20px;margin:12px;text-align:center;font-size:.95rem;line-height:1.7}
+  figcaption{color:var(--ink);text-align:center;margin-top:12px;font-family:var(--serif);font-size:1rem}
+
+  footer{text-align:center;padding:36px 20px;color:var(--glow);opacity:.8;font-family:var(--serif);background:var(--night)}
+
+  canvas{position:fixed;inset:0;pointer-events:none;z-index:10}
+  @media (prefers-reduced-motion:reduce){button{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="arch" id="mainPhoto"></div>
+  <h1 id="title"></h1>
+  <p class="dob" id="dob"></p>
+  <p class="years" id="years"></p>
+  <button id="celebrate">ઉજવણી શરૂ કરો</button>
+</header>
+
+<main>
+  <section class="letter">
+    <div class="letter-inner">
+      <h2 id="greeting"></h2>
+      <div id="letterBody"></div>
+    </div>
+  </section>
+
+  <section class="gallery">
+    <h2>આપણી યાદોની ઝલક</h2>
+    <div class="grid" id="grid"></div>
+  </section>
+</main>
+
+<footer id="foot"></footer>
+<canvas id="fx"></canvas>
+
+<script>
+/* =========================================================
+   ✏️  EDIT ONLY THIS BLOCK
+   ========================================================= */
+const CONFIG = {
+  name: "મમ્મી",              // e.g. "મમ્મી", "મા", "બા"
+  dob: "1970-08-15",          // her date of birth, format YYYY-MM-DD
+  mainPhoto: "",              // big arch photo, e.g. "photos/main.jpg"  (leave "" for an empty frame)
+  photos: [                   // add or remove lines freely
+    { src: "", caption: "મારી પ્યારી મમ્મી" },
+    { src: "", caption: "એ સોનેરી ક્ષણો" },
+    { src: "", caption: "આપણો પરિવાર" },
+    { src: "", caption: "તમારું હાસ્ય" }
+  ],
+  // The letter: each line is one paragraph. {name} is replaced by the name above.
+  letter: [
+    "આજે તમારો જન્મદિવસ છે, અને મારા મનમાં શબ્દો કરતાં લાગણીઓ વધારે ઉભરાય છે. જીવનમાં જ્યારે જ્યારે હું લથડી જાઉં છું, ત્યારે સૌથી પહેલાં તમારો હાથ યાદ આવે છે. જ્યારે જ્યારે હું થાકું છું, ત્યારે તમારો અવાજ, તમારી રસોઈની સુગંધ અને તમારી એક નાનકડી મુસ્કાન મને ફરી હિંમત આપે છે.",
+    "તમે ક્યારેય પોતાના માટે કંઈ માગ્યું નથી. અમારી થાળીમાં છેલ્લી રોટલી મૂકીને તમે કહેતાં, “મને ભૂખ નથી.” અમારી ઊંઘ માટે તમે કેટલી રાતો જાગ્યાં, એની ગણતરી કદી થઈ શકે એમ નથી. તમારી પ્રાર્થનાઓ અમારું કવચ બની રહી છે, અને તમારા આશીર્વાદ અમારો સૌથી મોટો ખજાનો છે.",
+    "{name}, તમે અમારા ઘરનો દીવો છો. તમારા કારણે આ ઘર, ઘર છે. તમારા હાસ્યથી દીવાલો પણ ખીલી ઊઠે છે, અને તમારી હાજરીથી દરેક તહેવાર સાચો લાગે છે.",
+    "ભગવાન પાસે બસ એટલી જ પ્રાર્થના છે કે તમને સદા સ્વસ્થ, ખુશ અને હસતાં રાખે. તમે અમને જેટલો પ્રેમ આપ્યો છે, એનાથી સો ગણો પ્રેમ અને સુખ તમને પાછું મળે.",
+    "જન્મદિવસની ખૂબ ખૂબ શુભેચ્છાઓ, {name}. હું તમને દિલથી પ્રેમ કરું છું."
+  ],
+  signoff: "તમારા પોતાના"       // shown bottom-right of the letter
+};
+/* ========================================================= */
+
+const $ = id => document.getElementById(id);
+const gu = n => new Intl.NumberFormat("gu-IN-u-nu-gujr").format(n);
+
+// Text
+$("title").textContent = "જન્મદિવસની હાર્દિક શુભેચ્છાઓ, " + CONFIG.name;
+$("greeting").textContent = "પ્રિય " + CONFIG.name + ",";
+$("foot").textContent = "તમને ખૂબ પ્રેમ સાથે ❤";
+
+// Date of birth + years
+const d = new Date(CONFIG.dob + "T00:00:00Z");
+if (!isNaN(d)) {
+  const dateText = new Intl.DateTimeFormat("gu-IN-u-nu-gujr", {day:"numeric", month:"long", year:"numeric", timeZone:"UTC"}).format(d);
+  $("dob").textContent = "જન્મ તારીખ: " + dateText;
+  const now = new Date();
+  let age = now.getFullYear() - d.getUTCFullYear();
+  if (now < new Date(now.getFullYear(), d.getUTCMonth(), d.getUTCDate())) age--;
+  if (age > 0) $("years").textContent = gu(age) + " વર્ષનો પ્રેમ, ત્યાગ અને આશીર્વાદ";
+}
+
+// Letter
+const body = $("letterBody");
+CONFIG.letter.forEach(t => {
+  const p = document.createElement("p");
+  p.textContent = t.replaceAll("{name}", CONFIG.name);
+  body.appendChild(p);
+});
+const s = document.createElement("p");
+s.className = "sign"; s.textContent = CONFIG.signoff;
+body.appendChild(s);
+
+// Photos
+function slot(el, src, alt) {
+  if (src) {
+    const img = new Image(); img.src = src; img.alt = alt || "";
+    img.onerror = () => { el.innerHTML = ""; el.appendChild(emptyMsg()); };
+    el.appendChild(img);
+  } else el.appendChild(emptyMsg());
+}
+function emptyMsg() { const sp = document.createElement("span"); sp.textContent = "અહીં તમારો ફોટો આવશે"; return sp; }
+
+slot($("mainPhoto"), CONFIG.mainPhoto, CONFIG.name);
+CONFIG.photos.forEach(p => {
+  const fig = document.createElement("figure");
+  const fr = document.createElement("div"); fr.className = "frame";
+  slot(fr, p.src, p.caption);
+  const cap = document.createElement("figcaption"); cap.textContent = p.caption;
+  fig.append(fr, cap); $("grid").appendChild(fig);
+});
+
+// Marigold petal celebration (only when the button is tapped)
+const cv = $("fx"), ctx = cv.getContext("2d");
+let petals = [], running = false;
+const colors = ["#f4b129", "#ff8a3d", "#e0527a", "#ffd36b"];
+function resize() { cv.width = innerWidth; cv.height = innerHeight; }
+addEventListener("resize", resize); resize();
+
+function burst() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  for (let i = 0; i < 160; i++) petals.push({
+    x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * .6,
+    r: 5 + Math.random() * 7, vy: 2 + Math.random() * 3, vx: -1 + Math.random() * 2,
+    a: Math.random() * 6.28, va: -.1 + Math.random() * .2, c: colors[i % colors.length]
+  });
+  if (!running) { running = true; requestAnimationFrame(tick); }
+}
+function tick() {
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  petals = petals.filter(p => p.y < cv.height + 20);
+  petals.forEach(p => {
+    p.y += p.vy; p.x += p.vx + Math.sin(p.a) * .8; p.a += p.va;
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a);
+    ctx.fillStyle = p.c; ctx.beginPath(); ctx.ellipse(0, 0, p.r, p.r * .55, 0, 0, 6.28); ctx.fill();
+    ctx.restore();
+  });
+  if (petals.length) requestAnimationFrame(tick); else running = false;
+}
+$("celebrate").addEventListener("click", () => {
+  burst();
+  $("greeting").scrollIntoView({behavior: "smooth", block: "center"});
+});
+</script>
+</body>
+</html>
